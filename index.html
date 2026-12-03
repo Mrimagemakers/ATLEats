@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172c27">
+<title>ATL Eats | Explore Atlanta</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js"}}</script>
+<style>
+:root{color-scheme:light;--ink:#172c27;--paper:#f7f2e8;--accent:#ffae79;--line:#dcd5c7}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}header,main,footer{max-width:1260px;margin:auto;padding:20px clamp(16px,4vw,48px)}header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}nav,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}a{color:inherit;text-underline-offset:.2em}header strong{font-size:1.4rem;letter-spacing:-.06em}h1,h2,h3,p{margin:0 0 .6rem}h1{font:700 clamp(3rem,8vw,7rem)/.91 Georgia,serif;letter-spacing:-.07em;margin:16px 0}h2{font:700 clamp(1.7rem,4vw,2.5rem)/1.1 Georgia,serif}.intro{max-width:58ch;margin-bottom:1rem}.explorer{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:14px;margin:14px 0 32px}.stage,.panel,.card{border:1px solid var(--line);border-radius:16px;overflow:hidden}.stage{background:#17322e;color:#fff}.stage .actions,.stage p,.panel,.card{padding:12px}.stage p{font-size:.88rem;margin:0}#view{height:clamp(300px,50vw,490px);position:relative}#view canvas,#map{width:100%;height:100%;display:block}#map{background:#24423a}#view [hidden]{display:none}#map text{font:600 12px system-ui;paint-order:stroke;stroke:#17322e;stroke-width:4px;fill:white;pointer-events:none}#map g{cursor:pointer}#map g:focus circle{stroke:white;stroke-width:3px}.panel,.card{background:#fffaf1}.panel label{display:block;font-weight:650}.panel input{width:100%;margin:.3rem 0}.places{max-height:250px;overflow:auto;display:grid;gap:5px}.places button{text-align:left}.places small{display:block;font-weight:400}.details{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.details small{display:block}button,input{font:inherit;border:1px solid #8d9a91;border-radius:8px;padding:6px 11px;background:#fffaf1;color:var(--ink)}button{cursor:pointer;font-weight:650}button:disabled{cursor:default;opacity:.65}[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent)}:focus-visible{outline:3px solid #da692c;outline-offset:3px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card{padding:18px}.card .tag{color:#52645c;font-size:.86rem}dialog{width:min(92vw,460px);border:1px solid var(--line);border-radius:16px;background:#fffaf1;color:var(--ink);padding:20px}dialog::backdrop{background:#142822aa}dialog ul{padding-left:1.4rem}section{scroll-margin-top:12px}footer{font-size:.88rem}#ar-exit{position:fixed;bottom:1rem;left:1rem;z-index:3}@media(max-width:725px){.explorer{grid-template-columns:1fr}.places{max-height:190px}header a{display:none}}
+</style>
+</head>
+<body>
+<header><strong>ATL Eats</strong><nav aria-label="Main"><a href="#explore">Explore</a><a href="#food">Food</a><button id="cart-open">Demo cart (0)</button></nav></header>
+<main>
+<h1>Atlanta, served.</h1>
+<p class="intro">Explore the city in 3D, find landmarks and food stops, and see what’s nearby when you share your location.</p>
+<section id="explore" aria-label="Atlanta explorer" class="explorer">
+<div class="stage">
+<div class="actions"><button id="map-mode" aria-pressed="true">Map</button><button id="city-mode" aria-pressed="false" disabled>3D city</button><button id="reset" hidden>Reset view</button><button id="vr" disabled>Enter VR</button><button id="ar" disabled>Enter AR</button></div>
+<div id="view"><svg id="map" viewBox="0 0 600 450" aria-label="Interactive schematic map of Atlanta"></svg></div>
+<p id="xr-status" role="status">Map ready. Checking 3D and immersive support…</p>
+<p id="controls">Select a map pin or a place from the list.</p>
+</div>
+<aside class="panel"><label for="search">Find a place</label><input id="search" type="search" placeholder="Landmark, neighborhood, food…"><div class="actions"><button id="location" class="primary">Use my location</button></div><p id="geo" role="status">Share your location to see straight-line distances.</p><div class="places" id="places" aria-label="Places"></div><div class="details" id="details" aria-live="polite"></div></aside>
+</section>
+<section id="food"><h2>Find a food stop</h2><p>Explore the venues or try the demo cart. Sample items and prices are illustrative.</p><div class="cards" id="restaurants"></div></section>
+</main>
+<footer>Immersive modes and location need HTTPS and compatible devices. AR places an Atlanta model in your surroundings. Pins show geographic positions on the model. GPS stays in this page until you request directions or close it.</footer>
+<dialog id="cart"><h2>Demo cart</h2><p>This preview sends no orders, payments, or customer information.</p><ul id="cart-items"></ul><p id="cart-total"></p><p id="cart-status" role="status"></p><div class="actions"><button id="checkout" class="primary">Place demo order</button><form method="dialog"><button>Close</button></form></div></dialog>
+<div id="ar-overlay"><button id="ar-exit" hidden>Exit AR</button></div>
+<script>
+const points = [
+  ['aquarium','Georgia Aquarium','Downtown','225 Baker St NW',33.7634,-84.3951,'Marine life and ocean galleries.','https://www.georgiaaquarium.org/'],
+  ['coke','World of Coca-Cola','Downtown','121 Baker St NW',33.7629,-84.3929,'Exhibits about the history of Coca-Cola.','https://www.worldofcoca-cola.com/'],
+  ['centennial','Centennial Olympic Park','Downtown','265 Park Ave W NW',33.7601,-84.3930,'Public green space built for the 1996 Olympics.','https://www.gwcca.org/centennial-olympic-park'],
+  ['stadium','Mercedes-Benz Stadium','Downtown','1 AMB Drive NW',33.7554,-84.4008,'Home of Atlanta United and the Falcons.','https://www.mercedesbenzstadium.com/'],
+  ['ponce','Ponce City Market','Old Fourth Ward','675 Ponce De Leon Ave NE',33.7729,-84.3657,'Food hall inside the former Sears warehouse.','https://www.poncecitymarket.com/','Food hall','Food hall lunch',1400],
+  ['krog','Krog Street Market','Inman Park','99 Krog St NE',33.7579,-84.3643,'Food stalls near the BeltLine Eastside Trail.','https://www.krogstreetmarket.com/','Food hall','Market lunch',1350],
+  ['mlk','Martin Luther King Jr. National Historical Park','Sweet Auburn','450 Auburn Ave NE',33.7552,-84.3729,'Visitor center and sites connected to Dr. King’s life.','https://www.nps.gov/malu/'],
+  ['piedmont','Piedmont Park','Midtown','1320 Monroe Dr NE',33.7851,-84.3738,'Midtown park with trails, lawns, and Lake Clara Meer.','https://piedmontpark.org/'],
+  ['varsity','The Varsity','Midtown','61 North Ave NW',33.7717,-84.3891,'Long-running Atlanta drive-in near Georgia Tech.','https://thevarsity.com/','Drive-in','Chili dog combo',950],
+  ['fox','Fox Theatre','Midtown','660 Peachtree St NE',33.7726,-84.3856,'Historic theater on Peachtree Street.','https://www.foxtheatre.org/']
+].map(([id,name,area,address,lat,lon,description,url,cuisine,item,price]) => ({id,name,area,address,lat,lon,description,url,cuisine,item,price}));
+const $ = id => document.getElementById(id);
+const rad = degrees => degrees * Math.PI / 180;
+const money = cents => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents / 100);
+const origin = {lat:33.770,lon:-84.383};
+const offset = p => [(p.lon-origin.lon)*111195*Math.cos(rad(origin.lat)),(origin.lat-p.lat)*111195];
+function distance(a,b) {
+  const h = Math.sin(rad(b.lat-a.lat)/2)**2 + Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(rad(b.lon-a.lon)/2)**2;
+  return 12742000 * Math.asin(Math.sqrt(Math.min(1,h)));
+}
+let position, watch, selected = points[0];
+const meters = n => n < 1000 ? `${Math.round(n/10)*10} m` : `${(n/1000).toFixed(1)} km`;
+const range = p => position ? `${meters(distance(position,p))} away` : '';
+const pinColor = p => p.cuisine ? '#ffae79' : '#82ddd0';
+const coords = p => offset(p).map((v,i) => v*.107+[300,225][i]);
+function svg(tag, attrs, parent) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+  parent.append(el);
+  return el;
+}
+function drawMap() {
+  const map = $('map');
+  map.replaceChildren();
+  for (let x=15;x<600;x+=28) svg('path',{d:`M${x} 0v450`,stroke:'#39564e'},map);
+  for (let y=14;y<450;y+=25) svg('path',{d:`M0 ${y}h600`,stroke:'#39564e'},map);
+  svg('text',{x:20,y:26},map).textContent='N ↑  ·  Schematic map';
+  if (position) {
+    const [cx,cy] = coords(position);
+    if (cx>8 && cx<592 && cy>8 && cy<442) svg('circle',{cx,cy,r:7,fill:'#91bdff',stroke:'white'},map);
+  }
+  for (const p of points) {
+    const [x,y] = coords(p);
+    const g = svg('g',{transform:`translate(${x} ${y})`,tabindex:0,role:'button','aria-label':p.name,'aria-pressed':p===selected},map);
+    svg('title',{},g).textContent=p.name;
+    svg('circle',{r:9,fill:pinColor(p),stroke:p===selected?'white':'#17322e','stroke-width':2},g);
+    if (p===selected) svg('text',{x:x>300?-13:13,y:-12,'text-anchor':x>300?'end':'start'},g).textContent=p.name;
+    g.addEventListener('click',()=>select(p,true));
+    g.addEventListener('keydown',e=>{if (e.key==='Enter'||e.key===' ') {e.preventDefault();select(p,true);}});
+    g.dataset.id=p.id;
+  }
+}
+function updateDetails() {
+  const p = selected;
+  $('details').innerHTML = `<h3>${p.name}</h3><p>${p.description}</p><small>${p.area} · ${p.address}</small><small>${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}${position ? ` · ${range(p)}` : ''}</small><a target="_blank" rel="noopener" href="${p.url}">Venue website</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.lat},${p.lon}">Directions</a>`;
+}
+function updateList(focusId) {
+  const query = $('search').value.trim().toLowerCase();
+  const found = points.filter(p=>[p.name,p.area,p.cuisine,p.description].join(' ').toLowerCase().includes(query));
+  if (position) found.sort((a,b)=>distance(position,a)-distance(position,b));
+  $('places').replaceChildren();
+  if (!found.length) $('places').textContent='No matching places.';
+  for (const p of found) {
+    const b=document.createElement('button');
+    b.setAttribute('aria-pressed',p===selected);
+    b.innerHTML=`${p.name}<small>${p.area}${position ? ` · ${range(p)}` : ''}</small>`;
+    b.onclick=()=>select(p,false,true);
+    $('places').append(b);
+    if(focusId===p.id) b.focus();
+  }
+}
+function select(p,mapFocus=false,listFocus=false) {
+  selected=p;
+  drawMap();
+  updateDetails();
+  updateList(listFocus?p.id:undefined);
+  if(mapFocus) $('map').querySelector(`[data-id="${p.id}"]`).focus();
+  window.refreshCity?.();
+}
+$('search').oninput=()=>updateList();
+$('location').onclick=()=>{
+  if(watch!==undefined) {
+    navigator.geolocation.clearWatch(watch);
+    watch=undefined;
+    position=undefined;
+    $('location').textContent='Use my location';
+    $('geo').textContent='Location sharing stopped.';
+    select(selected);
+    return;
+  }
+  if(!isSecureContext || !navigator.geolocation) {
+    $('geo').textContent='Location is unavailable. Open the HTTPS site and use the map or place list.';
+    return;
+  }
+  $('location').textContent='Stop sharing';
+  $('geo').textContent='Waiting for permission and location…';
+  watch=navigator.geolocation.watchPosition(({coords:c})=>{
+    position={lat:c.latitude,lon:c.longitude};
+    $('geo').textContent=`Straight-line distances · location accuracy about ${Math.ceil(c.accuracy)} m`;
+    select(selected);
+  },error=>{
+    $('geo').textContent=error.code===1?'Location permission is off. You can still browse all places.':'Couldn’t get a fresh location. Check device settings and try again.';
+    if(error.code===1 || !position) {
+      navigator.geolocation.clearWatch(watch);
+      watch=undefined;
+      $('location').textContent='Use my location';
+    }
+  },{enableHighAccuracy:true,maximumAge:10000,timeout:15000});
+};
+const cart=new Map();
+function updateCart() {
+  $('cart-items').replaceChildren();
+  let count=0,total=0;
+  for(const [p,qty] of cart) {
+    count+=qty;
+    total+=p.price*qty;
+    const row=document.createElement('li');
+    row.textContent=`${qty} × ${p.item} · ${money(p.price*qty)} `;
+    const remove=document.createElement('button');
+    remove.textContent='Remove one';
+    remove.setAttribute('aria-label',`Remove one ${p.item}`);
+    remove.onclick=()=>{if(qty>1)cart.set(p,qty-1);else cart.delete(p);updateCart();$('cart-items').querySelector('button')?.focus();if(!cart.size)$('cart').querySelector('form button').focus();};
+    row.append(remove);
+    $('cart-items').append(row);
+  }
+  $('cart-open').textContent=`Demo cart (${count})`;
+  $('cart-total').textContent=count?`Demo total ${money(total)}`:'Your demo cart is empty.';
+  $('checkout').disabled=!count;
+}
+for(const p of points.filter(p=>p.item)) {
+  const card=document.createElement('article');
+  card.className='card';
+  card.innerHTML=`<div class="tag">${p.area} · ${p.cuisine}</div><h3>${p.name}</h3><p>${p.description}</p><p>${p.item} · ${money(p.price)}</p><div class="actions"><button class="primary">Add demo item</button><a href="${p.url}" target="_blank" rel="noopener">Official venue site</a></div>`;
+  card.querySelector('button').onclick=()=>{cart.set(p,(cart.get(p)??0)+1);$('cart-status').textContent=`Added ${p.item}.`;updateCart();$('cart').showModal();};
+  $('restaurants').append(card);
+}
+$('cart-open').onclick=()=>{$('cart-status').textContent='';$('cart').showModal();};
+$('checkout').onclick=()=>{if(!cart.size)return;cart.clear();updateCart();$('cart-status').textContent='Demo order complete. No order was sent and no payment was taken.';$('cart').querySelector('form button').focus();};
+select(selected);
+updateCart();
+if (!isSecureContext || !navigator.xr) $('xr-status').textContent='Immersive modes need HTTPS and a WebXR-compatible browser. The map is available.';
+</script>
+<script type="module">
+const base='https://cdn.jsdelivr.net/npm/three@0.179.1';
+let THREE,renderer,scene,camera,model,orbit,ray,observer,userDot;
+let mode='map', session, busy=false, placeAR=false, restoreMode='map';
+let support={vr:false,ar:false};
+const pins=[];
+const models={
+  city:{scale:1,x:0,y:0,z:0},
+  vr:{scale:.00085,x:0,y:.81,z:-1.95},
+  ar:{scale:.00042,x:0,y:0,z:0}
+};
+function controlsText() {
+  $('controls').textContent=mode==='city'?'Drag to orbit, scroll or pinch to zoom, and tap a pin. Use arrow keys to pan when the 3D view has focus.':'Select a map pin or a place from the list.';
+}
+function buttons() {
+  $('vr').disabled=!renderer || !support.vr || busy;
+  $('ar').disabled=!renderer || !support.ar || busy;
+}
+function status() {
+  const supported=[support.vr?'VR':'',support.ar?'AR':''].filter(Boolean).join(' and ');
+  $('xr-status').textContent=!isSecureContext?'Use HTTPS for GPS and immersive modes. The map remains available.':supported?`${supported} available on this browser. Quest users can enter VR from Meta Quest Browser.`:'Immersive VR and AR are unavailable in this browser. Use the map or 3D city.';
+}
+function change(next) {
+  mode=next;
+  $('map').toggleAttribute('hidden',next!=='map');
+  if(renderer) renderer.domElement.hidden=next==='map';
+  $('city-mode').setAttribute('aria-pressed',next==='city');
+  $('map-mode').setAttribute('aria-pressed',next==='map');
+  $('reset').hidden=next!=='city';
+  controlsText();
+  if(next==='city') resize();
+}
+function resize() {
+  if(!renderer || renderer.xr.isPresenting)return;
+  const {clientWidth:w,clientHeight:h}=$('view');
+  camera.aspect=w/Math.max(1,h);
+  camera.updateProjectionMatrix();
+  renderer.setSize(w,h,false);
+}
+function reset() {
+  camera.position.set(0,2850,2480);
+  orbit.target.set(0,0,0);
+  orbit.update();
+}
+function box(width,height,depth,color,x,y,z) {
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),new THREE.MeshLambertMaterial({color}));
+  mesh.position.set(x,y,z);
+  model.add(mesh);
+  return mesh;
+}
+function makeLabel() {
+  const canvas=document.createElement('canvas');
+  canvas.width=640;
+  canvas.height=150;
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,depthTest:false}));
+  sprite.scale.set(640,150,1);
+  sprite.renderOrder=4;
+  model.add(sprite);
+  return {canvas,texture,sprite};
+}
+function setup(OrbitControls) {
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+  renderer.xr.enabled=true;
+  renderer.xr.setFramebufferScaleFactor(.85);
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(49,1,.03,12500);
+  orbit=new OrbitControls(camera,renderer.domElement);
+  orbit.maxPolarAngle=Math.PI*.48;
+  orbit.minDistance=480;
+  orbit.maxDistance=6500;
+  orbit.enableDamping=true;
+  orbit.listenToKeyEvents(renderer.domElement);
+  model=new THREE.Group();
+  scene.background=new THREE.Color('#142c29');
+  scene.add(model,new THREE.HemisphereLight(0xffead1,0x809a97,2.3));
+  const sun=new THREE.DirectionalLight(0xffdfb8,2);
+  sun.position.set(-900,2200,1200);
+  scene.add(sun);
+  box(4000,40,3500,'#314c46',0,-25,0);
+  for(let x=-1800;x<=1800;x+=200)box(12,2,3430,'#5a746b',x,0,0);
+  for(let z=-1600;z<=1600;z+=200)box(3940,2,12,'#5a746b',0,0,z);
+  for(let i=0;i<125;i++) {
+    const x=((i*19)%37-18)*98+34,z=((i*23)%31-15)*101-32;
+    if(points.some(p=>{const [e,s]=offset(p);return Math.hypot(e-x,s-z)<95;}))continue;
+    const h=24+(1-Math.min(1,Math.hypot(x+630,z-650)/1800))*((i*83)%410);
+    box(64,h,69,i%3===0?'#89a897':'#5b8278',x,h/2,z);
+  }
+  for(const p of points) {
+    const [x,z]=offset(p);
+    box(43,105,43,pinColor(p),x,52,z);
+    const marker=new THREE.Mesh(new THREE.SphereGeometry(39,12,8),new THREE.MeshBasicMaterial({color:pinColor(p)}));
+    marker.position.set(x,136,z);
+    marker.userData.place=p;
+    model.add(marker);
+    pins.push(marker);
+  }
+  userDot=new THREE.Mesh(new THREE.SphereGeometry(28,12,8),new THREE.MeshBasicMaterial({color:0x91bdff}));
+  model.add(userDot);
+  const label=makeLabel();
+  window.refreshCity=()=>{
+    const [x,z]=offset(selected);
+    const ctx=label.canvas.getContext('2d');
+    ctx.fillStyle='#172c27';
+    ctx.fillRect(0,0,640,150);
+    ctx.fillStyle='#fff7e8';
+    ctx.font='bold 38px system-ui';
+    ctx.fillText(selected.name,18,60,604);
+    ctx.font='28px system-ui';
+    ctx.fillText([selected.area,range(selected)].filter(Boolean).join(' · '),18,111,604);
+    label.texture.needsUpdate=true;
+    label.sprite.position.set(x,260,z);
+    for(const marker of pins)marker.scale.setScalar(marker.userData.place===selected?1.25:1);
+    userDot.visible=false;
+    if(position) {
+      const [east,south]=offset(position);
+      userDot.position.set(east,50,south);
+      userDot.visible=Math.abs(east)<1950 && Math.abs(south)<1700;
+    }
+  };
+  window.refreshCity();
+  ray=new THREE.Raycaster();
+  renderer.domElement.setAttribute('aria-label','Interactive 3D schematic of Atlanta. The place list provides keyboard access to all pins.');
+  renderer.domElement.tabIndex=0;
+  $('view').append(renderer.domElement);
+  let start;
+  renderer.domElement.addEventListener('pointerdown',e=>{start=[e.pointerId,e.clientX,e.clientY];});
+  renderer.domElement.addEventListener('pointerup',e=>{
+    if(!start || start[0]!==e.pointerId || Math.hypot(e.clientX-start[1],e.clientY-start[2])>8)return;
+    const bounds=renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera({x:(e.clientX-bounds.left)/bounds.width*2-1,y:1-(e.clientY-bounds.top)/bounds.height*2},camera);
+    pick();
+  });
+  const rotation=new THREE.Matrix4();
+  for(let i=0;i<2;i++) {
+    const controller=renderer.xr.getController(i);
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0,-4)]),new THREE.LineBasicMaterial({color:0xffdeb2}));
+    line.visible=false;
+    controller.add(line);
+    controller.addEventListener('connected',e=>{line.visible=e.data.targetRayMode==='tracked-pointer';});
+    controller.addEventListener('disconnected',()=>{line.visible=false;});
+    controller.addEventListener('select',()=>{
+      rotation.extractRotation(controller.matrixWorld);
+      ray.ray.origin.setFromMatrixPosition(controller.matrixWorld);
+      ray.ray.direction.set(0,0,-1).applyMatrix4(rotation);
+      pick();
+    });
+    scene.add(controller);
+  }
+  observer=new ResizeObserver(resize);
+  observer.observe($('view'));
+  renderer.domElement.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();
+    session?.end().catch(()=>{});
+    renderer.setAnimationLoop(null);
+    change('map');
+    $('city-mode').disabled=true;
+    $('vr').disabled=true;
+    $('ar').disabled=true;
+    $('xr-status').textContent='3D graphics stopped. The map is available. Reload to retry 3D.';
+  });
+  reset();
+  renderer.setAnimationLoop(render);
+}
+function pick() {
+  const hit=ray.intersectObjects(pins)[0];
+  if(hit)select(hit.object.userData.place);
+}
+function setModel(key) {
+  const p=models[key];
+  model.scale.setScalar(p.scale);
+  model.position.set(p.x,p.y,p.z);
+}
+function render(time,frame) {
+  if(mode==='map' && !frame)return;
+  if(frame && placeAR) {
+    const pose=frame.getViewerPose(renderer.xr.getReferenceSpace());
+    if(pose) {
+      const p=pose.transform.position,q=pose.transform.orientation;
+      const forward=new THREE.Vector3(0,0,-1).applyQuaternion(new THREE.Quaternion(q.x,q.y,q.z,q.w));
+      forward.y=0;
+      if(forward.lengthSq()<.01)forward.set(0,0,-1);
+      model.position.set(p.x,p.y-.68,p.z).addScaledVector(forward.normalize(),1.45);
+      placeAR=false;
+    }
+  }
+  if(!session)orbit.update();
+  renderer.render(scene,camera);
+}
+let cameraState;
+function endXR() {
+  session=undefined;
+  busy=false;
+  placeAR=false;
+  $('ar-exit').hidden=true;
+  setModel('city');
+  scene.background=new THREE.Color('#142c29');
+  camera.position.copy(cameraState.position);
+  camera.quaternion.copy(cameraState.quaternion);
+  camera.near=.03;
+  camera.far=12500;
+  camera.updateProjectionMatrix();
+  orbit.enabled=true;
+  change(restoreMode);
+  buttons();
+  status();
+}
+async function enter(key) {
+  if(busy)return;
+  busy=true;
+  buttons();
+  const ar=key==='ar';
+  try {
+    const options=ar?{optionalFeatures:['dom-overlay'],domOverlay:{root:$('ar-overlay')}}:{requiredFeatures:['local-floor']};
+    session=await navigator.xr.requestSession(ar?'immersive-ar':'immersive-vr',options);
+  } catch {
+    busy=false;
+    buttons();
+    $('xr-status').textContent='Couldn’t start the immersive session. Check headset or camera permissions and try again.';
+    return;
+  }
+  restoreMode=mode;
+  cameraState={position:camera.position.clone(),quaternion:camera.quaternion.clone()};
+  setModel(key);
+  orbit.enabled=false;
+  camera.position.set(0,0,0);
+  camera.quaternion.identity();
+  camera.near=.03;
+  camera.far=30;
+  camera.updateProjectionMatrix();
+  renderer.xr.setReferenceSpaceType(ar?'local':'local-floor');
+  scene.background=ar?null:new THREE.Color('#142c29');
+  placeAR=ar;
+  try {
+    await renderer.xr.setSession(session);
+    session.addEventListener('end',endXR,{once:true});
+    $('ar-exit').hidden=!session.domOverlayState;
+  } catch {
+    await session.end().catch(()=>{});
+    endXR();
+    $('xr-status').textContent='The immersive session could not start. You can keep exploring here.';
+  }
+}
+$('map-mode').onclick=()=>change('map');
+$('city-mode').onclick=()=>change('city');
+$('reset').onclick=reset;
+$('vr').onclick=()=>enter('vr');
+$('ar').onclick=()=>enter('ar');
+$('ar-exit').onclick=()=>session?.end().catch(()=>{});
+try {
+  THREE=await import(`${base}/build/three.module.js`);
+  const {OrbitControls}=await import(`${base}/examples/jsm/controls/OrbitControls.js`);
+  setup(OrbitControls);
+  $('city-mode').disabled=false;
+  change('city');
+  if(isSecureContext && navigator.xr) {
+    await Promise.all(Object.keys(support).map(async key=>{
+      support[key]=await navigator.xr.isSessionSupported(`immersive-${key}`).catch(()=>false);
+    }));
+  }
+  status();
+  buttons();
+} catch {
+  renderer?.setAnimationLoop(null);
+  change('map');
+  $('xr-status').textContent='3D graphics are unavailable. Use the interactive map and place list.';
+}
+</script>
+</body>
+</html>

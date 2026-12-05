@@ -3,18 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172c27">
+<meta name="theme-color" content="#0a1226">
 <title>ATL Eats | Explore Atlanta</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js"}}</script>
 <style>
-:root{color-scheme:light;--ink:#172c27;--paper:#f7f2e8;--accent:#ffae79;--line:#dcd5c7}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}header,main,footer{max-width:1260px;margin:auto;padding:20px clamp(16px,4vw,48px)}header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}nav,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}a{color:inherit;text-underline-offset:.2em}header strong{font-size:1.4rem;letter-spacing:-.06em}h1,h2,h3,p{margin:0 0 .6rem}h1{font:700 clamp(3rem,8vw,7rem)/.91 Georgia,serif;letter-spacing:-.07em;margin:16px 0}h2{font:700 clamp(1.7rem,4vw,2.5rem)/1.1 Georgia,serif}.intro{max-width:58ch;margin-bottom:1rem}.explorer{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:14px;margin:14px 0 32px}.stage,.panel,.card{border:1px solid var(--line);border-radius:16px;overflow:hidden}.stage{background:#17322e;color:#fff}.stage .actions,.stage p,.panel,.card{padding:12px}.stage p{font-size:.88rem;margin:0}#view{height:clamp(300px,50vw,490px);position:relative}#view canvas,#map{width:100%;height:100%;display:block}#map{background:#24423a}#view [hidden]{display:none}#map text{font:600 12px system-ui;paint-order:stroke;stroke:#17322e;stroke-width:4px;fill:white;pointer-events:none}#map g{cursor:pointer}#map g:focus circle{stroke:white;stroke-width:3px}.panel,.card{background:#fffaf1}.panel label{display:block;font-weight:650}.panel input{width:100%;margin:.3rem 0}.places{max-height:250px;overflow:auto;display:grid;gap:5px}.places button{text-align:left}.places small{display:block;font-weight:400}.details{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.details small{display:block}button,input{font:inherit;border:1px solid #8d9a91;border-radius:8px;padding:6px 11px;background:#fffaf1;color:var(--ink)}button{cursor:pointer;font-weight:650}button:disabled{cursor:default;opacity:.65}[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent)}:focus-visible{outline:3px solid #da692c;outline-offset:3px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card{padding:18px}.card .tag{color:#52645c;font-size:.86rem}dialog{width:min(92vw,460px);border:1px solid var(--line);border-radius:16px;background:#fffaf1;color:var(--ink);padding:20px}dialog::backdrop{background:#142822aa}dialog ul{padding-left:1.4rem}section{scroll-margin-top:12px}footer{font-size:.88rem}#ar-exit{position:fixed;bottom:1rem;left:1rem;z-index:3}@media(max-width:725px){.explorer{grid-template-columns:1fr}.places{max-height:190px}header a{display:none}}
+:root{color-scheme:dark;--ink:#edf6ff;--paper:#0a1226;--accent:#ffb37c;--line:#344766}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}header,main,footer{max-width:1260px;margin:auto;padding:20px clamp(16px,4vw,48px)}header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}nav,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}a{color:inherit;text-underline-offset:.2em}header strong{font-size:1.4rem;letter-spacing:-.06em}h1,h2,h3,p{margin:0 0 .6rem}h1{font:700 clamp(3rem,8vw,7rem)/.91 Georgia,serif;letter-spacing:-.07em;margin:16px 0}h2{font:700 clamp(1.7rem,4vw,2.5rem)/1.1 Georgia,serif}.intro{max-width:58ch;margin-bottom:1rem}.explorer{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:14px;margin:14px 0 32px}.stage,.panel,.card{border:1px solid var(--line);border-radius:16px;overflow:hidden}.stage{background:#12213b;color:#fff}.stage .actions,.stage p,.panel,.card{padding:12px}.stage p{font-size:.88rem;margin:0}#view{height:clamp(300px,50vw,490px);position:relative}#view canvas,#map{width:100%;height:100%;display:block}#map{background:#142748}#view [hidden]{display:none}#map text{font:600 12px system-ui;paint-order:stroke;stroke:#12213b;stroke-width:4px;fill:white;pointer-events:none}#map g{cursor:pointer}#map g:focus circle{stroke:white;stroke-width:3px}.panel,.card{background:#16243f}.panel label{display:block;font-weight:650}.panel input{width:100%;margin:.3rem 0}.places{max-height:250px;overflow:auto;display:grid;gap:5px}.places button{text-align:left}.places small{display:block;font-weight:400}.details{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.details small{display:block}button,input{font:inherit;border:1px solid #50688b;border-radius:8px;padding:6px 11px;background:#16243f;color:var(--ink)}button{cursor:pointer;font-weight:650}button:disabled{cursor:default;opacity:.65}[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent)}:focus-visible{outline:3px solid #63e4d5;outline-offset:3px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card{padding:18px}.card .tag{color:#b6cdec;font-size:.86rem}dialog{width:min(92vw,460px);border:1px solid var(--line);border-radius:16px;background:#16243f;color:var(--ink);padding:20px}dialog::backdrop{background:#050914cc}dialog ul{padding-left:1.4rem}section{scroll-margin-top:12px}footer{font-size:.88rem}#ar-exit{position:fixed;bottom:1rem;left:1rem;z-index:3}@media(max-width:725px){.explorer{grid-template-columns:1fr}.places{max-height:190px}header a{display:none}}
+
+body { background: radial-gradient(ellipse at 76% 0%, #213a5e, transparent 35rem), var(--paper); }
+header strong, .card a, .details a { color: #78ebdf; }
+.hero { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.95fr); align-items: center; gap: 24px; padding: 22px 0; }
+.hero h1 { font-size: clamp(2.8rem,7vw,6rem); }
+.intro, #geo, footer { color: #bed1ec; }
+.skyline-art { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 16px; }
+[aria-pressed=true], .primary { color: #19213a; }
+button:not(:disabled):hover { border-color: #63e4d5; }
+input::placeholder { color: #a6bdda; }
+.cards { grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); }
+.card-art { width: calc(100% + 36px); height: auto; display: block; margin: -18px -18px 14px; }
+@media(max-width:725px) {
+  .hero { grid-template-columns: 1fr; gap: 12px; padding-top: 6px; }
+  .skyline-art { max-height: 180px; object-fit: cover; }
+  header a { display: inline; }
+}
+@media(max-width:375px) { header { flex-wrap: wrap; } }
 </style>
 </head>
 <body>
 <header><strong>ATL Eats</strong><nav aria-label="Main"><a href="#explore">Explore</a><a href="#food">Food</a><button id="cart-open">Demo cart (0)</button></nav></header>
 <main>
-<h1>Atlanta, served.</h1>
-<p class="intro">Explore the city in 3D, find landmarks and food stops, and see what’s nearby when you share your location.</p>
+<div class="hero"><div><h1>Atlanta, served.</h1>
+<p class="intro">Explore the city in 3D, find landmarks and food stops, and see what’s nearby when you share your location.</p></div><canvas id="skyline" class="skyline-art" width="720" height="240" aria-hidden="true"></canvas></div>
 <section id="explore" aria-label="Atlanta explorer" class="explorer">
 <div class="stage">
 <div class="actions"><button id="map-mode" aria-pressed="true">Map</button><button id="city-mode" aria-pressed="false" disabled>3D city</button><button id="reset" hidden>Reset view</button><button id="vr" disabled>Enter VR</button><button id="ar" disabled>Enter AR</button></div>
@@ -54,7 +72,7 @@ function distance(a,b) {
 let position, watch, selected = points[0];
 const meters = n => n < 1000 ? `${Math.round(n/10)*10} m` : `${(n/1000).toFixed(1)} km`;
 const range = p => position ? `${meters(distance(position,p))} away` : '';
-const pinColor = p => p.cuisine ? '#ffae79' : '#82ddd0';
+const pinColor = p => p.cuisine ? '#ffb37c' : '#63e4d5';
 const coords = p => offset(p).map((v,i) => v*.107+[300,225][i]);
 function svg(tag, attrs, parent) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -65,8 +83,8 @@ function svg(tag, attrs, parent) {
 function drawMap() {
   const map = $('map');
   map.replaceChildren();
-  for (let x=15;x<600;x+=28) svg('path',{d:`M${x} 0v450`,stroke:'#39564e'},map);
-  for (let y=14;y<450;y+=25) svg('path',{d:`M0 ${y}h600`,stroke:'#39564e'},map);
+  for (let x=15;x<600;x+=28) svg('path',{d:`M${x} 0v450`,stroke:'#294466'},map);
+  for (let y=14;y<450;y+=25) svg('path',{d:`M0 ${y}h600`,stroke:'#294466'},map);
   svg('text',{x:20,y:26},map).textContent='N ↑  ·  Schematic map';
   if (position) {
     const [cx,cy] = coords(position);
@@ -76,7 +94,7 @@ function drawMap() {
     const [x,y] = coords(p);
     const g = svg('g',{transform:`translate(${x} ${y})`,tabindex:0,role:'button','aria-label':p.name,'aria-pressed':p===selected},map);
     svg('title',{},g).textContent=p.name;
-    svg('circle',{r:9,fill:pinColor(p),stroke:p===selected?'white':'#17322e','stroke-width':2},g);
+    svg('circle',{r:9,fill:pinColor(p),stroke:p===selected?'white':'#12213b','stroke-width':2},g);
     if (p===selected) svg('text',{x:x>300?-13:13,y:-12,'text-anchor':x>300?'end':'start'},g).textContent=p.name;
     g.addEventListener('click',()=>select(p,true));
     g.addEventListener('keydown',e=>{if (e.key==='Enter'||e.key===' ') {e.preventDefault();select(p,true);}});
@@ -160,10 +178,83 @@ function updateCart() {
   $('cart-total').textContent=count?`Demo total ${money(total)}`:'Your demo cart is empty.';
   $('checkout').disabled=!count;
 }
+
+function paintScene(canvas, place) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const {width, height} = canvas;
+  const sky = ctx.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, '#13223f');
+  sky.addColorStop(.65, '#394c71');
+  sky.addColorStop(1, '#a46772');
+  function block(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+  function building(x, y, w, h, color) {
+    block(x, y, w, h, color);
+    for (let row = y + 16; row < y + h - 9; row += 20) {
+      for (let col = x + 12; col < x + w - 12; col += 19) {
+        block(col, row, 9, 7, (row + col) % 7 < 4 ? '#ffd4a8' : '#728bab');
+      }
+    }
+  }
+  block(0, 0, width, height, sky);
+  ctx.fillStyle = '#ffb37c';
+  ctx.beginPath();
+  ctx.arc(550, 77, 47, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (place === 'skyline') {
+    const heights = [46, 77, 62, 106, 124, 91, 148, 101, 63, 112, 83, 51];
+    heights.forEach((h, i) => building(i * 62 - 8, 198 - h, 51, h, i % 2 ? '#284062' : '#192d4d'));
+    block(366, 44, 37, 7, '#192d4d');
+    block(384, 23, 3, 22, '#ffd4a8');
+    block(0, 201, width, 2, '#63e4d5');
+    for (let i = 0; i < 11; i++) block(19 + i * 66, 220, 28, 2, '#4a6790');
+  } else if (place === 'ponce') {
+    building(58, 80, 600, 88, '#814c59');
+    building(278, 39, 166, 129, '#aa645f');
+    block(267, 36, 188, 7, '#e7aa86');
+    block(324, 108, 74, 60, '#1d3455');
+    block(335, 117, 52, 3, '#63e4d5');
+  } else if (place === 'krog') {
+    ctx.fillStyle = '#263652';
+    ctx.beginPath();
+    ctx.moveTo(65, 99);
+    ctx.lineTo(360, 39);
+    ctx.lineTo(655, 99);
+    ctx.fill();
+    block(81, 98, 558, 70, '#866071');
+    for (let i = 0; i < 5; i++) {
+      block(107 + i * 106, 114, 79, 54, '#233a5b');
+      block(107 + i * 106, 114, 79, 5, '#ffb37c');
+    }
+  } else {
+    block(89, 98, 542, 70, '#e8bd9b');
+    block(77, 88, 566, 14, '#d45a6c');
+    block(113, 117, 494, 38, '#263d61');
+    for (let i = 0; i < 8; i++) block(119 + i * 62, 123, 45, 26, '#7394ae');
+    block(321, 46, 78, 43, '#d45a6c');
+    ctx.fillStyle = '#fff0cf';
+    ctx.font = 'bold 25px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText('V', 360, 76);
+  }
+  if (place !== 'skyline') block(0, 168, width, 12, '#101d36');
+}
+paintScene($('skyline'), 'skyline');
 for(const p of points.filter(p=>p.item)) {
   const card=document.createElement('article');
   card.className='card';
   card.innerHTML=`<div class="tag">${p.area} · ${p.cuisine}</div><h3>${p.name}</h3><p>${p.description}</p><p>${p.item} · ${money(p.price)}</p><div class="actions"><button class="primary">Add demo item</button><a href="${p.url}" target="_blank" rel="noopener">Official venue site</a></div>`;
+  const artwork = document.createElement('canvas');
+  artwork.className = 'card-art';
+  artwork.width = 720;
+  artwork.height = 180;
+  artwork.setAttribute('aria-hidden', 'true');
+  paintScene(artwork, p.id);
+  card.prepend(artwork);
   card.querySelector('button').onclick=()=>{cart.set(p,(cart.get(p)??0)+1);$('cart-status').textContent=`Added ${p.item}.`;updateCart();$('cart').showModal();};
   $('restaurants').append(card);
 }
@@ -249,19 +340,19 @@ function setup(OrbitControls) {
   orbit.enableDamping=true;
   orbit.listenToKeyEvents(renderer.domElement);
   model=new THREE.Group();
-  scene.background=new THREE.Color('#142c29');
+  scene.background=new THREE.Color('#111d37');
   scene.add(model,new THREE.HemisphereLight(0xffead1,0x809a97,2.3));
   const sun=new THREE.DirectionalLight(0xffdfb8,2);
   sun.position.set(-900,2200,1200);
   scene.add(sun);
-  box(4000,40,3500,'#314c46',0,-25,0);
-  for(let x=-1800;x<=1800;x+=200)box(12,2,3430,'#5a746b',x,0,0);
-  for(let z=-1600;z<=1600;z+=200)box(3940,2,12,'#5a746b',0,0,z);
+  box(4000,40,3500,'#233657',0,-25,0);
+  for(let x=-1800;x<=1800;x+=200)box(12,2,3430,'#40577b',x,0,0);
+  for(let z=-1600;z<=1600;z+=200)box(3940,2,12,'#40577b',0,0,z);
   for(let i=0;i<125;i++) {
     const x=((i*19)%37-18)*98+34,z=((i*23)%31-15)*101-32;
     if(points.some(p=>{const [e,s]=offset(p);return Math.hypot(e-x,s-z)<95;}))continue;
     const h=24+(1-Math.min(1,Math.hypot(x+630,z-650)/1800))*((i*83)%410);
-    box(64,h,69,i%3===0?'#89a897':'#5b8278',x,h/2,z);
+    box(64,h,69,i%3===0?'#75a7d5':'#507da8',x,h/2,z);
   }
   for(const p of points) {
     const [x,z]=offset(p);
@@ -278,7 +369,7 @@ function setup(OrbitControls) {
   window.refreshCity=()=>{
     const [x,z]=offset(selected);
     const ctx=label.canvas.getContext('2d');
-    ctx.fillStyle='#172c27';
+    ctx.fillStyle='#0a1226';
     ctx.fillRect(0,0,640,150);
     ctx.fillStyle='#fff7e8';
     ctx.font='bold 38px system-ui';
@@ -371,7 +462,7 @@ function endXR() {
   placeAR=false;
   $('ar-exit').hidden=true;
   setModel('city');
-  scene.background=new THREE.Color('#142c29');
+  scene.background=new THREE.Color('#111d37');
   camera.position.copy(cameraState.position);
   camera.quaternion.copy(cameraState.quaternion);
   camera.near=.03;
@@ -406,7 +497,7 @@ async function enter(key) {
   camera.far=30;
   camera.updateProjectionMatrix();
   renderer.xr.setReferenceSpaceType(ar?'local':'local-floor');
-  scene.background=ar?null:new THREE.Color('#142c29');
+  scene.background=ar?null:new THREE.Color('#111d37');
   placeAR=ar;
   try {
     await renderer.xr.setSession(session);
